@@ -40,8 +40,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 Jwt jwt = jwtDecoder.decode(token);
 
                 String email = jwt.getSubject();
-                Long usuarioId = jwt.getClaim("usuarioId");
-                List<String> roles = jwt.getClaim("roles");
+
+                List<String> roles =
+                        jwt.getClaimAsStringList("roles");
+
+                if (roles == null || roles.isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "Token sem autoridades"
+                    );
+                }
 
                 var authorities = roles.stream()
                         .map(SimpleGrantedAuthority::new)

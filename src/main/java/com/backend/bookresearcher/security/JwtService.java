@@ -7,6 +7,7 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +30,7 @@ public class JwtService {
                 .expiresAt(now.plusSeconds(expiration))
                 .subject(user.getEmail())
                 .claim("userId", user.getId())
+                .claim("roles", List.of("ROLE_" + user.getRole().name()))
                 .build();
 
         return jwtEncoder.encode(
